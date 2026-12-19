@@ -19,9 +19,12 @@ function setupRealTimeUpdates() {
 
 // Refresh data without rebuilding the DOM for main apps
 async function refreshAppDataInBackground() {
+    const contentArea = document.querySelector('.content-area');
+    const scrollTop = contentArea ? contentArea.scrollTop : 0;
+
     try {
         let updatedApps;
-        
+
         // Get apps based on current view
         if (currentCategory === 'All Apps') {
             updatedApps = await window.electronAPI.getAllApps();
@@ -33,23 +36,30 @@ async function refreshAppDataInBackground() {
         } else {
             updatedApps = await window.electronAPI.getAppsByCategory(currentCategory);
         }
-        
+
         // Update cache
         if (currentCategory === 'All Apps') {
             allAppsCache = updatedApps;
         }
-        
+
         // Update each app card in place
         updatedApps.forEach(app => {
             updateAppCardData(app);
         });
-        
+
         // Refresh recent apps section
-        loadRecentApps();
-        
+        await loadRecentApps();
+
         console.log('Background refresh completed');
     } catch (error) {
         console.error('Error during background refresh:', error);
+    } finally {
+        // Restore scroll position after DOM rebuild
+        if (contentArea) {
+            requestAnimationFrame(() => {
+                contentArea.scrollTop = scrollTop;
+            });
+        }
     }
 }
 

@@ -30,12 +30,13 @@ document.addEventListener('DOMContentLoaded', () => {
             
             // Update content based on selection
             const libraryName = navItem.textContent.trim();
-            
+
             // Check if it's a specific app or category
             const appId = navItem.dataset.appId;
             if (appId) {
-                // Individual app selected
-                showAppDetails(libraryName);
+                // Individual app selected - use dataset.appName to avoid emoji from fallback icons
+                const appName = navItem.dataset.appName || libraryName;
+                showAppDetails(appName);
             } else {
                 // Category selected
                 currentCategory = libraryName;
